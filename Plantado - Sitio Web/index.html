@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plantado | Café y Plantas</title>
+<meta name="description" content="Plantado | Café y Plantas — cafetería en Lomas de Zamora. Menú, ubicación, horarios y pedidos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#top" class="logo"><img src="images/Logo secundario 1_Plantado_verde.png" alt="Plantado"></a>
+    <div class="header-right">
+      <nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+        <ul id="navList">
+          <li><a href="#menu">Menú</a></li>
+          <li><a href="#galeria">Galería</a></li>
+          <li><a href="#ubicacion">Ubicación</a></li>
+          <li><a href="#pedidos">Pedidos</a></li>
+        </ul>
+      </nav>
+      <button class="admin-btn" id="adminToggle" aria-label="Panel administrativo">Admin</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">Café y Plantas</span>
+    <h1>Café de especialidad entre plantas.</h1>
+    <p>Un rincón verde en Lomas de Zamora para tomar algo rico, respirar y quedarse un rato.</p>
+    <a href="https://www.rappi.com.ar/restaurantes/248147-plantado-cafe" class="btn btn-primary" target="_blank" rel="noopener">Pedí ahora</a>
+    <a href="#menu" class="btn btn-outline">Ver menú</a>
+  </div>
+</section>
+
+<section class="menu" id="menu">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Nuestra carta</span>
+      <h2>Menú</h2>
+      <p>Café de especialidad, pastelería de elaboración propia y opciones saladas, todos los días frescos.</p>
+    </div>
+
+    <div class="menu-tabs" id="menuTabs" role="tablist"></div>
+
+    <div id="menuPanels"></div>
+
+  </div>
+</section>
+
+<section class="galeria" id="galeria">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Un vistazo</span>
+      <h2>Galería</h2>
+    </div>
+    <div class="gallery-grid">
+      <a href="#"><img src="images/fachada.jpg" alt="Fachada de Plantado, con mesas afuera"></a>
+      <a href="#"><img src="images/bebidas.jpg" alt="Limonadas y bebidas de especialidad"></a>
+      <a href="#"><img src="images/cold-brew.jpg" alt="Preparación de café frío"></a>
+      <a href="#"><img src="images/para-llevar.jpg" alt="Café para llevar Plantado"></a>
+    </div>
+  </div>
+</section>
+
+<section class="location" id="ubicacion">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Visitanos</span>
+      <h2>Ubicación y horarios</h2>
+      <div class="info-row"><span class="label">Dirección</span><span class="value">Gral. Carlos María de Alvear 897, B1842 Lomas de Zamora, Buenos Aires</span></div>
+      <div class="info-row"><span class="label">Horario</span><span class="value">Martes a sábado 8:00–19:30<br>Domingo 9:00–19:30<br>Lunes cerrado</span></div>
+    </div>
+    <iframe class="map-frame" loading="lazy" src="https://www.google.com/maps?q=Gral.+Carlos+Mar%C3%ADa+de+Alvear+897,+B1842+Lomas+de+Zamora,+Buenos+Aires&output=embed"></iframe>
+  </div>
+</section>
+
+<section class="pedidos" id="pedidos">
+  <div class="wrap">
+    <span class="eyebrow">Pedí para llevar</span>
+    <h2>Pedidos</h2>
+    <p>Hacé tu pedido online y lo tenés en la puerta de tu casa.</p>
+    <a href="https://www.rappi.com.ar/restaurantes/248147-plantado-cafe" class="btn btn-primary" target="_blank" rel="noopener">Pedir en Rappi</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Plantado | Café y Plantas. Todos los derechos reservados.</span>
+    <div class="foot-social">
+      <a href="https://instagram.com/plantado.cafe" aria-label="Instagram" target="_blank" rel="noopener">@plantado.cafe</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Panel administrativo (modal) -->
+<div class="admin-modal" id="adminModal" hidden>
+  <div class="admin-modal-backdrop" id="adminBackdrop"></div>
+
+  <div class="admin-modal-box" id="adminLoginView">
+    <button class="admin-modal-close" id="adminCloseLogin" aria-label="Cerrar">×</button>
+    <div class="admin-modal-title">Panel administrativo</div>
+    <div class="admin-modal-sub">Ingresá tus credenciales para editar precios.</div>
+    <div class="login-error" id="loginError">Usuario o contraseña incorrectos.</div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUser">Usuario</label>
+        <input type="text" id="loginUser" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-admin">Ingresar</button>
+    </form>
+  </div>
+
+  <div class="admin-modal-box wide" id="adminEditorView" hidden>
+    <button class="admin-modal-close" id="adminCloseEditor" aria-label="Cerrar">×</button>
+    <div class="admin-modal-title-row">
+      <div class="admin-modal-title">Editor de productos</div>
+      <button class="btn-admin secondary small" id="logoutBtn">Cerrar sesión</button>
+    </div>
+    <div class="admin-note">
+      Los cambios se guardan al instante en la base de datos y ya se ven en la web para todos los visitantes. No hace falta descargar ni reemplazar ningún archivo.
+    </div>
+    <span class="save-status" id="saveStatus"></span>
+    <div id="tabsContainer"><!-- generado por script.js --></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="shared.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

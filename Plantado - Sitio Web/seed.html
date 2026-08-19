@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Plantado — Migración inicial de datos</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:60px auto;padding:0 20px;color:#17342a;}
+  h1{font-size:1.3rem;}
+  p{color:#555;line-height:1.5;}
+  input{display:block;width:100%;padding:10px;margin-bottom:12px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;}
+  button{padding:12px 20px;background:#17342a;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:600;}
+  button:disabled{opacity:0.5;cursor:default;}
+  #log{margin-top:20px;white-space:pre-wrap;font-family:monospace;font-size:0.85rem;background:#f1e6d2;padding:14px;border-radius:6px;max-height:400px;overflow:auto;}
+  .warn{background:#fbeaea;border:1px solid #e5b3b3;color:#8a2f2f;padding:12px;border-radius:6px;margin-bottom:20px;font-size:0.9rem;}
+</style>
+</head>
+<body>
+
+<h1>Plantado — Migración inicial de datos a Firestore</h1>
+<div class="warn">
+  Esta página es una herramienta de uso único, para cargar el menú original en la base de datos.
+  No está enlazada desde el sitio público. Después de usarla una vez, se puede borrar este archivo
+  (<code>seed.html</code>) de la carpeta — no hace falta para que el sitio ni el panel admin funcionen.
+</div>
+
+<div id="loginBox">
+  <p>Iniciá sesión con tu usuario del panel admin para migrar los datos.</p>
+  <input type="text" id="username" placeholder="Usuario">
+  <input type="password" id="pass" placeholder="Contraseña">
+  <button id="loginBtn">Iniciar sesión</button>
+</div>
+
+<div id="migrateBox" style="display:none;">
+  <p>Sesión iniciada. Esto va a cargar 61 productos y 4 extras en Firestore. Si ya corriste esta
+  migración antes, no la vuelvas a correr (duplicaría los productos).</p>
+  <button id="migrateBtn">Migrar datos ahora (productos + extras)</button>
+  <p style="margin-top:18px;">Si los productos ya se cargaron bien y solo faltan los adicionales
+  (extras), usá este botón en cambio, para no duplicar nada:</p>
+  <button id="migrateExtrasBtn" style="background:#3f7a5c;">Migrar solo los extras</button>
+</div>
+
+<div id="log"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const logEl = document.getElementById("log");
+function log(msg) {
+  logEl.textContent += msg + "\n";
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+const ADMIN_USER_DOMAIN = "plantado-cafe.local";
+function usernameToEmail(username) {
+  return username.trim().toLowerCase().replace(/\s+/g, "") + "@" + ADMIN_USER_DOMAIN;
+}
+
+document.getElementById("loginBtn").addEventListener("click", () => {
+  const username = document.getElementById("username").value.trim();
+  const email = usernameToEmail(username);
+  const pass = document.getElementById("pass").value;
+  auth.signInWithEmailAndPassword(email, pass)
+    .then(() => {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("migrateBox").style.display = "block";
+      log("Sesión iniciada como " + username);
+    })
+    .catch(err => log("Error de login: " + err.message));
+});
+
+/* ---------- Datos originales (de data.js) ---------- */
+
+const GROUP_WIDE = { "Café con leche": true, "Prensados": true, "Combos": true };
+
+let order = 0;
+function item(tabId, groupTitle, name, desc, prices) {
+  return { tabId, groupTitle, wide: !!GROUP_WIDE[groupTitle], name, desc: desc || "", prices, order: order++ };
+}
+
+const PRODUCTS = [
+  item("calientes", "Café solo", "Espresso", "", [{ label: "", value: 3500 }]),
+  item("calientes", "Café solo", "Espresso largo", "", [{ label: "", value: 3700 }]),
+  item("calientes", "Café solo", "Doble espresso", "", [{ label: "", value: 4000 }]),
+  item("calientes", "Café solo", "Americano", "", [{ label: "Med", value: 4000 }, { label: "Gr", value: 4500 }]),
+
+  item("calientes", "Té", "Té negro", "", [{ label: "", value: 2500 }]),
+  item("calientes", "Té", "Té de vainilla", "Té negro, vainilla, canela y miel", [{ label: "", value: 2500 }]),
+  item("calientes", "Té", "Té verde", "", [{ label: "", value: 2500 }]),
+  item("calientes", "Té", "Té de berries", "Arándano rojo, rosa mosqueta, hibiscus y frutilla", [{ label: "", value: 2500 }]),
+
+  item("calientes", "Café con leche", "Latte", "", [{ label: "Med", value: 4700 }, { label: "Gr", value: 5000 }]),
+  item("calientes", "Café con leche", "Caramel Latte", "", [{ label: "", value: 5200 }]),
+  item("calientes", "Café con leche", "Vainilla Latte", "", [{ label: "", value: 5200 }]),
+  item("calientes", "Café con leche", "Capuccino", "", [{ label: "Med", value: 4800 }, { label: "Gr", value: 5200 }]),
+  item("calientes", "Café con leche", "Capuccino italiano", "2 shots de café + canela + cacao", [{ label: "", value: 5500 }]),
+  item("calientes", "Café con leche", "Mocaccino", "2 shots de café + chocolate 70% cacao", [{ label: "", value: 6500 }]),
+  item("calientes", "Café con leche", "Flat White", "2 shots de café + leche", [{ label: "Med", value: 5000 }, { label: "Gr", value: 5500 }]),
+  item("calientes", "Café con leche", "Lágrima", "", [{ label: "Med", value: 4700 }, { label: "Gr", value: 5000 }]),
+  item("calientes", "Café con leche", "Chocolatada", "", [{ label: "", value: 5500 }]),
+  item("calientes", "Café con leche", "Plantado Latte", "Shot de café + syrup de banana + salsa de dulce de leche", [{ label: "Med", value: 5800 }, { label: "Gr", value: 6500 }]),
+
+  item("frias", "Café frío", "Iced Americano", "", [{ label: "", value: 4700 }]),
+  item("frias", "Café frío", "Iced Latte", "", [{ label: "", value: 5200 }]),
+  item("frias", "Café frío", "Iced Caramel Latte", "", [{ label: "", value: 5500 }]),
+  item("frias", "Café frío", "Iced Vainilla Latte", "", [{ label: "", value: 5500 }]),
+  item("frias", "Café frío", "Iced Flat White", "2 shots de café + leche", [{ label: "", value: 5700 }]),
+  item("frias", "Café frío", "Iced Plantado Latte", "", [{ label: "", value: 6200 }]),
+  item("frias", "Café frío", "Iced Latte Frutilla", "", [{ label: "", value: 5400 }]),
+  item("frias", "Café frío", "Chocolatada", "", [{ label: "", value: 5700 }]),
+
+  item("frias", "Otras bebidas", "Limonada", "Menta, jengibre y jugo de limón", [{ label: "", value: 4200 }]),
+  item("frias", "Otras bebidas", "Limonada de hibiscus", "", [{ label: "", value: 4200 }]),
+  item("frias", "Otras bebidas", "Pomelada", "", [{ label: "", value: 4500 }]),
+  item("frias", "Otras bebidas", "Jugo de naranja", "", [{ label: "", value: 4500 }]),
+  item("frias", "Otras bebidas", "Licuado Plantado", "Leche + banana + salsa de dulce de leche", [{ label: "", value: 5000 }]),
+  item("frias", "Otras bebidas", "Agua sin gas", "", [{ label: "", value: 3000 }]),
+  item("frias", "Otras bebidas", "Agua con gas", "", [{ label: "", value: 3000 }]),
+
+  item("panaderia", "Laminados", "Medialuna dulce", "", [{ label: "", value: 2800 }]),
+  item("panaderia", "Laminados", "Medialuna de grasa", "", [{ label: "", value: 3100 }]),
+  item("panaderia", "Laminados", "Croissant", "", [{ label: "", value: 3500 }]),
+  item("panaderia", "Laminados", "Roll de canela", "", [{ label: "", value: 5600 }]),
+  item("panaderia", "Laminados", "Pan suizo de chocolate", "", [{ label: "", value: 5600 }]),
+
+  item("panaderia", "Pastelería", "Alfajores / Cookies", "Consultá opciones del día en el mostrador", []),
+  item("panaderia", "Pastelería", "Chipá", "Sin TACC", [{ label: "", value: 3500 }]),
+  item("panaderia", "Pastelería", "Budín de banana", "", [{ label: "", value: 4500 }]),
+  item("panaderia", "Pastelería", "Budín de banana Plantado", "Tibio, con mermelada de frutos rojos casera", [{ label: "", value: 4900 }]),
+  item("panaderia", "Pastelería", "Budín de zanahoria", "Con frosting de mascarpone y naranja", [{ label: "", value: 4900 }]),
+
+  item("comer", "Prensados", "Medialuna con jamón y queso", "", [{ label: "", value: 5000 }]),
+  item("comer", "Prensados", "Croissant con jamón y queso", "", [{ label: "", value: 8000 }]),
+  item("comer", "Prensados", "Chipá con jamón y queso", "Sin TACC", [{ label: "", value: 5600 }]),
+  item("comer", "Prensados", "Tostado en pan brioche con jamón y queso", "", [{ label: "", value: 8900 }]),
+  item("comer", "Prensados", "Chipá relleno con hongos salteados", "Sin TACC · Veggie", [{ label: "", value: 5900 }]),
+  item("comer", "Prensados", "Pan de masa madre de 4 quesos", "Con hilos de miel", [{ label: "", value: 10500 }]),
+  item("comer", "Prensados", "Pan brioche de lomito", "Con queso cheddar y huevo mollet", [{ label: "", value: 11500 }]),
+  item("comer", "Prensados", "Plantado", "Pan de masa madre, pastrón, queso dambo, pepinillos y mostaza dijon", [{ label: "", value: 12000 }]),
+
+  item("comer", "Tostones", "Señora Palta", "Tostón de masa madre con semillas, palta y huevo mollet", [{ label: "", value: 9200 }]),
+  item("comer", "Tostones", "Hummus Silvestre", "Semillas, hummus, tomates cherry confitados y hongos", [{ label: "", value: 8500 }]),
+  item("comer", "Tostones", "Plato Plantado", "2 tostones con palta, huevo mollet, tomates confitados y jamón natural", [{ label: "", value: 12500 }]),
+
+  item("comer", "Desayunos", "Tostadas de pan brioche o integral", "Dip de queso crema y mermelada de frutos rojos", [{ label: "", value: 5500 }]),
+  item("comer", "Desayunos", "Tostadas de pan de masa madre", "Mantequilla de maní, banana y mermelada de frutos rojos", [{ label: "", value: 6500 }]),
+  item("comer", "Desayunos", "Yogur sin azúcar con granola Plantada", "Sin TACC, frutas frescas y miel", [{ label: "", value: 8100 }]),
+  item("comer", "Desayunos", "Bowl de frutas de estación", "", [{ label: "", value: 6000 }]),
+
+  item("combos", "Combos", "Clásico", "2 medialunas + café", [{ label: "", value: 9000 }]),
+  item("combos", "Combos", "Buen día", "2 tostadas con queso y mermelada + café", [{ label: "", value: 9200 }]),
+  item("combos", "Combos", "Saladito", "Tostado de jamón y queso + café", [{ label: "", value: 12500 }])
+];
+
+let extraOrder = 0;
+function extra(tabId, label, value, prefix) {
+  return { tabId, label, value, prefix: prefix || "", order: extraOrder++ };
+}
+
+const EXTRAS = [
+  extra("calientes", "Adicional shot de café", 2500, ""),
+  extra("calientes", "Leche vegetal Oatly de avena", 1000, "+"),
+  extra("combos", "Adicional 2 huevos", 3000, ""),
+  extra("combos", "Adicional 2 tostadas", 4000, "")
+];
+
+document.getElementById("migrateBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("migrateBtn");
+  btn.disabled = true;
+  log(`Migrando ${PRODUCTS.length} productos y ${EXTRAS.length} extras...`);
+
+  try {
+    for (const p of PRODUCTS) {
+      await db.collection("products").add(p);
+      log("✓ " + p.name);
+    }
+    for (const e of EXTRAS) {
+      await db.collection("extras").add(e);
+      log("✓ (extra) " + e.label);
+    }
+    log("\n¡Migración completa! Ya podés abrir index.html y ver el menú, o entrar al panel admin para editarlo.");
+    btn.textContent = "Migración completa";
+  } catch (err) {
+    log("ERROR: " + err.message);
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("migrateExtrasBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("migrateExtrasBtn");
+  btn.disabled = true;
+  log(`Migrando solo los ${EXTRAS.length} extras...`);
+
+  try {
+    for (const e of EXTRAS) {
+      await db.collection("extras").add(e);
+      log("✓ (extra) " + e.label);
+    }
+    log("\n¡Extras cargados! Abrí index.html o el panel admin para confirmar.");
+    btn.textContent = "Extras migrados";
+  } catch (err) {
+    log("ERROR: " + err.message);
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
